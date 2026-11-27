@@ -12,6 +12,9 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+// txRow() renders one transaction as a table row: date, description,
+// category and amount. The amount cell gets class "income" or "expense"
+// so the stylesheet can colour gains green and spending red.
 function txRow(t) {
   const cls = t.amount > 0 ? "income" : "expense";
   return `<tr><td>${esc(t.date)}</td><td>${esc(t.description)}</td><td>${esc(t.category)}</td>` +
