@@ -4,6 +4,10 @@ import { HOUSEHOLD, MONTH, CATEGORIES, BUDGETS, money, totals, spentByCategory }
 import { state } from "./store.js";
 import { barChart, progressBar, donut } from "./charts.js";
 
+// esc() escapes the three HTML-significant characters (&, <, >) so that
+// user-supplied text (descriptions, search terms) can never break out of
+// the markup or inject tags. Quotes are left alone: every value esc() guards
+// is inserted as element text, never inside an attribute value.
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
