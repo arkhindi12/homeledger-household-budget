@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeLedger — Household Budget</title>
+<meta name="description" content="HomeLedger: a household budget site for the Alvarez family — dashboard, transactions, budgets, savings goals, bills and reports. Runs offline.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#/">HomeLedger</a>
+  <nav aria-label="Main">
+    <a class="nav-link" data-route="dashboard" href="#/">Dashboard</a>
+    <a class="nav-link" data-route="transactions" href="#/transactions">Transactions</a>
+    <a class="nav-link" data-route="budgets" href="#/budgets">Budgets</a>
+    <a class="nav-link" data-route="goals" href="#/goals">Goals</a>
+    <a class="nav-link" data-route="bills" href="#/bills">Bills</a>
+    <a class="nav-link" data-route="reports" href="#/reports">Reports</a>
+  </nav>
+</header>
+<main id="app" class="container" aria-live="polite"></main>
+<footer class="site-footer">
+  <p>HomeLedger — the Alvarez household, November 2026. Runs offline in your browser; your changes are saved on this device.</p>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
