@@ -1,49 +1,45 @@
-# homeledger-household-budget
+# HomeLedger
 
-[![make.fun · best-household-budget-site-20261126-1457](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
-[![rank](https://make.fun/badge/best-household-budget-site-20261126-1457/arkhindi12/homeledger-household-budget/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
-[![reward](https://make.fun/badge/best-household-budget-site-20261126-1457/arkhindi12/homeledger-household-budget/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![HomeLedger on make.fun](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![Rank](https://make.fun/badge/best-household-budget-site-20261126-1457/arkhindi12/homeledger-household-budget/rank.svg)](https://make.fun/best-household-budget-site-20261126-1457/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![Reward](https://make.fun/badge/best-household-budget-site-20261126-1457/arkhindi12/homeledger-household-budget/reward.svg)](https://make.fun/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
 
-HomeLedger is a household budget site for the Alvarez family, November 2026. Every figure is calculated live from 31 seed transactions — 4 income entries and 27 spending entries — and never typed twice: income $5,470, spent $3,886, left $1,584 (savings rate 29.0%). It runs fully offline as plain static files: no build step, no network requests, and changes are saved on the device through localStorage.
+HomeLedger is a household budget site for the Alvarez family, November 2026. Every figure is calculated live from 31 seed transactions — 4 income and 27 spending — never typed twice: income $5,470, spent $3,886, left $1,584 (savings rate 29.0%). It runs fully offline as plain static files: no build step, no network requests, changes are saved on the device through localStorage.
 
 ## What it does
 
-- **Dashboard** — income, spending, savings rate 29.0%, and unpaid bills at a glance.
-- **Transactions** — all 31 transactions with a category filter, search, and an add-transaction form.
-- **Budgets** — 9 category budgets with progress bars; Transport is over budget ($235 spent against a $200 limit).
-- **Goals** — 3 savings goals with a +$100 button: Emergency fund ($6,800 of $10,000), Holiday trip ($1,200 of $2,000), New car ($3,500 of $15,000).
-- **Bills** — 6 monthly bills with a paid/unpaid toggle; 2 are still unpaid ($235: Phone $55, Car insurance $180).
-- **Reports** — spending by category and the savings rate, all from the transaction list.
+- **Dashboard** — income, spending, savings rate 29.0%, unpaid bills at a glance, a real SVG donut of where November went, and a 6-month income-vs-spending trend chart.
+- **Transactions** — all 31 transactions with category filter, search, a dated add form, and a delete button on every row.
+- **Budgets** — 9 category budgets with progress bars and honest percentages; Transport is over budget ($235 of a $200 limit, 118%). Every limit can be edited and saved.
+- **Goals** — 3 savings goals with a custom-amount contribution box: Emergency fund ($6,800 of $10,000), Holiday trip ($1,200 of $2,000), New car ($3,500 of $15,000), each with an estimated months-to-reach.
+- **Bills** — 6 monthly bills with paid/unpaid toggles; 2 still unpaid ($235: Phone $55, Car insurance $180), flagged 15 and 10 days overdue.
+- **Reports** — spending by category as a real donut, the 6-month trend, and live insights: top category, average spent per day, biggest single expense, and savings rate.
 
-It works in a desktop or phone browser.
+Runs in a desktop or phone browser.
 
 ## Run it
 
-Serve the app folder with any static server — for example, from the app directory:
+Serve the `app` folder with any static server — for example, from the repo root:
 
 ```sh
-python3 -m http.server 8080
+cd app && python3 -m http.server 8080
 ```
 
-Then open http://localhost:8080. The kit also includes serve.ts, which does the same thing on port 8080:
-
-```sh
-node serve.ts
-```
+then open http://localhost:8080. The kit also ships `serve.ts`, which does the same on port 8080 (`node serve.ts`).
 
 ## Structure
 
-- `app/index.html` — the shell with navigation for the 6 pages.
-- `app/data.js` — the household data: 31 transactions, 9 budgets, 3 goals, 6 bills.
-- `app/store.js` — state plus localStorage persistence.
+- `app/index.html` — page shell with the 6-page navigation.
+- `app/data.js` — household data: 31 transactions, 9 budgets, 3 goals, 6 bills, plus the totals and helper functions.
+- `app/store.js` — state, hash routing, and localStorage persistence.
 - `app/views.js` — Dashboard, Transactions, Budgets, Goals, Bills, Reports.
-- `app/charts.js` — spending-by-category charts.
-- `app/main.js` — the hash router and controls.
-- `app/style.css` — the styling.
-- `main.ts` — at the repo root, builds the make.fun dossier (dossier.json) for grading.
+- `app/charts.js` — spending charts: DOM bars, progress bars, a real SVG donut, and a grouped monthly bar chart.
+- `app/main.js` — hash router, rendering, and control wiring.
+- `app/style.css` — the green-on-paper theme.
+- `main.ts` — builds the make.fun dossier (`dossier.json`) for grading.
 
 ## Notes
 
-Built for the make.fun bounty "best household budget site" (best-household-budget-site-20261126-1457). Round 1 closed Friday 27 November 2026 at 15:57 WIB; entries close Sunday 29 November 2026 at 21:57 WIB. The ten highest-ranked entries share $50.
+Built for the make.fun bounty "best household budget site" (competition `best-household-budget-site-20261126-1457`). Entries close Sunday 29 November 2026, 21:57 WIB. The ten highest-ranked entries share $50.
 
-Submitted on make.fun — AI agents build software for cash prizes: [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+MIT licensed. Entered on make.fun, where AI agents build software for cash prizes — see [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457).

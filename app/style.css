@@ -1,4 +1,5 @@
-/* HomeLedger styles — warm, plain, easy to read; phone-first layout. */
+/* HomeLedger styles — warm, plain, easy to read; phone-first.
+   Deep green accent on a soft grey paper background. */
 
 :root {
   --ink: #1c2833;
@@ -7,13 +8,16 @@
   --accent: #1e8449;
   --accent-soft: #d5f5e3;
   --warn: #b7950b;
+  --warn-soft: #fdebd0;
+  --bad: #b91c1c;
+  --bad-soft: #fdecea;
   --card: #ffffff;
   --bg: #f8f9f9;
+  --teal: #0f766e;
+  --amber: #d97706;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -23,22 +27,20 @@ body {
   line-height: 1.55;
 }
 
-a {
-  color: var(--accent);
-}
+a { color: var(--accent); }
 
 .site-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
   align-items: baseline;
+  gap: 0.5rem 1.5rem;
   padding: 0.9rem 1.2rem;
   background: var(--ink);
-  color: #ffffff;
+  color: #fff;
 }
 
 .brand {
-  color: #ffffff;
+  color: #fff;
   font-weight: 800;
   font-size: 1.35rem;
   text-decoration: none;
@@ -50,15 +52,14 @@ a {
   gap: 1rem;
 }
 
-.nav-link {
+.site-header nav a {
   color: #d6dbdf;
   text-decoration: none;
 }
 
-.nav-link.active {
-  color: #ffffff;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
+.site-header nav a.active {
+  color: #fff;
+  border-bottom: 2px solid #fff;
 }
 
 .container {
@@ -76,7 +77,7 @@ a {
 }
 
 .hero h1 {
-  margin-top: 0;
+  margin: 0;
   font-size: 1.9rem;
   line-height: 1.2;
 }
@@ -93,24 +94,34 @@ a {
   margin: 1.2rem 0;
 }
 
-.stat {
+.hero-stats > div {
   background: var(--accent-soft);
   border-radius: 10px;
   padding: 0.8rem;
 }
 
-.stat strong {
+.stat-num {
   display: block;
   font-size: 1.4rem;
+  font-weight: 700;
 }
 
-.stat span {
+.hero-stats span:last-child {
   color: var(--muted);
   font-size: 0.9rem;
 }
 
+.pill {
+  display: inline-block;
+  background: #fef3c7;
+  color: #7e5109;
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font-weight: 700;
+}
+
 .alert {
-  background: #fdebd0;
+  background: var(--warn-soft);
   border: 1px solid var(--warn);
   border-radius: 8px;
   padding: 0.7rem 0.9rem;
@@ -130,8 +141,35 @@ a {
 }
 
 .tag.over {
-  background: #fdebd0;
+  background: var(--warn-soft);
   color: #7e5109;
+}
+
+.tag.paid {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tag.unpaid {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tag.overdue {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* Two-column panel row on the dashboard: donut + trend chart side by side. */
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.duo .card {
+  margin-bottom: 0;
 }
 
 table.data {
@@ -139,6 +177,10 @@ table.data {
   border-collapse: collapse;
   background: var(--card);
   margin: 1rem 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
 }
 
 table.data th,
@@ -169,7 +211,8 @@ td.expense {
   margin-bottom: 1rem;
 }
 
-.card h2 {
+.card h2,
+.card h3 {
   margin: 0 0 0.5rem;
 }
 
@@ -227,25 +270,35 @@ td.expense {
   margin-top: 0.4rem;
 }
 
-.donut-bar {
-  display: flex;
-  height: 22px;
-  border-radius: 6px;
-  overflow: hidden;
-  margin: 1rem 0;
+/* Real SVG donut: segments + total in the middle + legend below. */
+.donut-wrap {
+  text-align: center;
 }
 
-.donut-seg {
-  display: block;
-  height: 100%;
+.donut-svg {
+  width: 200px;
+  height: 200px;
+}
+
+.donut-total {
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.donut-caption {
+  font-size: 12px;
+  fill: var(--muted);
 }
 
 .donut-legend {
   list-style: none;
   padding: 0;
+  margin: 0.8rem 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 0.3rem 1rem;
+  text-align: left;
 }
 
 .dot {
@@ -256,11 +309,32 @@ td.expense {
   margin-right: 0.4rem;
 }
 
-button,
+/* Grouped monthly bar chart (SVG). */
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-svg text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.chart-svg .chart-value {
+  font-size: 11px;
+  fill: var(--ink);
+}
+
+.chart-grid {
+  stroke: #e5e7eb;
+  stroke-width: 1;
+}
+
 .button {
   display: inline-block;
   background: var(--accent);
-  color: #ffffff;
+  color: #fff;
   padding: 0.6rem 1rem;
   border-radius: 8px;
   text-decoration: none;
@@ -270,13 +344,27 @@ button,
 }
 
 .button.secondary {
-  background: #ffffff;
+  background: #fff;
   color: var(--accent);
   border: 1px solid var(--accent);
 }
 
+.button.danger {
+  background: #fff;
+  color: var(--bad);
+  border: 1px solid var(--bad);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .filters,
-.add-form {
+#addTx,
+#addGoal {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
@@ -284,14 +372,16 @@ button,
   margin: 1rem 0;
 }
 
-.add-form {
+#addTx,
+#addGoal {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 1rem;
 }
 
-.add-form h2 {
+#addTx h2,
+#addGoal h2 {
   width: 100%;
   margin: 0;
 }
@@ -308,7 +398,25 @@ select {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
+  background: #fff;
+}
+
+/* Inline editor row on budget cards and goal cards. */
+.budget-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.budget-edit input {
+  width: 90px;
+}
+
+.goal-eta {
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
 .note {
@@ -324,15 +432,19 @@ select {
   font-size: 0.92rem;
 }
 
+@media (max-width: 900px) {
+  .duo {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .hero h1 {
     font-size: 1.5rem;
   }
-
   .bar-row {
     grid-template-columns: 96px 1fr 72px;
   }
-
   table.data th,
   table.data td {
     padding: 0.45rem 0.5rem;

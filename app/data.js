@@ -1,12 +1,12 @@
-// HomeLedger data for the Alvarez household, November 2026.
-// Income comes from four entries: salary 4200, freelance 850, a tax
-// refund of 120 and savings interest of 300, which together make 5470.
-// Spending is 27 entries totalling 3886, so 5470 minus 3886 leaves 1584.
-// Every total shown anywhere in the app is computed from the transaction
-// list below with the helpers at the bottom; no total is typed twice.
+// HomeLedger seed data — Alvarez household, November 2026.
+// Income is salary $4,200 + freelance $850 + tax refund $120 + interest $300,
+// which adds up to $5,470. The 27 expense rows add up to $3,886, so the
+// month leaves $5,470 - $3,886 = $1,584. Every figure the app shows is
+// computed from the transaction list below, never typed twice.
 
 export const HOUSEHOLD = "Alvarez household";
 export const MONTH = "November 2026";
+export const HOUSEHOLD_SIZE = 4;
 
 export const CATEGORIES = [
   "Housing",
@@ -49,64 +49,105 @@ export const BILLS = [
   { id: "water", name: "Water", amount: 45, due: "2026-11-25", paid: true },
 ];
 
+// Positive amounts are money in, negative amounts are money out.
 export const TRANSACTIONS = [
-  { id: 1, date: "2026-11-01", description: "Salary — Alvarez", category: "Income", amount: 4200 },
-  { id: 2, date: "2026-11-03", description: "Rent — November", category: "Housing", amount: -1450 },
-  { id: 3, date: "2026-11-04", description: "Weekly groceries — Market", category: "Groceries", amount: -320 },
-  { id: 4, date: "2026-11-05", description: "Fuel — Shell", category: "Transport", amount: -65 },
-  { id: 5, date: "2026-11-06", description: "Dinner out — Bistro", category: "Dining", amount: -48 },
-  { id: 6, date: "2026-11-08", description: "Freelance design work", category: "Income", amount: 850 },
-  { id: 7, date: "2026-11-09", description: "Electricity bill", category: "Utilities", amount: -120 },
-  { id: 8, date: "2026-11-10", description: "Pharmacy", category: "Health", amount: -38 },
-  { id: 9, date: "2026-11-11", description: "Weekly groceries — Market", category: "Groceries", amount: -180 },
-  { id: 10, date: "2026-11-12", description: "Internet bill", category: "Utilities", amount: -60 },
-  { id: 11, date: "2026-11-13", description: "Fuel — Shell", category: "Transport", amount: -58 },
-  { id: 12, date: "2026-11-14", description: "Movie night", category: "Entertainment", amount: -28 },
-  { id: 13, date: "2026-11-15", description: "Tax refund", category: "Income", amount: 120 },
-  { id: 14, date: "2026-11-16", description: "Dentist check-up", category: "Health", amount: -90 },
-  { id: 15, date: "2026-11-17", description: "Clothes — Zara", category: "Shopping", amount: -120 },
-  { id: 16, date: "2026-11-18", description: "Weekly groceries — Market", category: "Groceries", amount: -210 },
-  { id: 17, date: "2026-11-19", description: "Bus pass", category: "Transport", amount: -40 },
-  { id: 18, date: "2026-11-20", description: "Car insurance", category: "Other", amount: -180 },
-  { id: 19, date: "2026-11-21", description: "Dinner out — Sushi", category: "Dining", amount: -62 },
-  { id: 20, date: "2026-11-22", description: "Interest — savings", category: "Income", amount: 300 },
-  { id: 21, date: "2026-11-23", description: "Online course", category: "Education", amount: -150 },
-  { id: 22, date: "2026-11-24", description: "Shoes", category: "Shopping", amount: -85 },
-  { id: 23, date: "2026-11-25", description: "Weekly groceries — Market", category: "Groceries", amount: -150 },
-  { id: 24, date: "2026-11-26", description: "Water bill", category: "Utilities", amount: -45 },
-  { id: 25, date: "2026-11-27", description: "Fuel — Shell", category: "Transport", amount: -72 },
-  { id: 26, date: "2026-11-28", description: "Lunch out", category: "Dining", amount: -35 },
-  { id: 27, date: "2026-11-29", description: "Streaming subscription", category: "Entertainment", amount: -15 },
-  { id: 28, date: "2026-11-29", description: "Birthday gift", category: "Other", amount: -60 },
-  { id: 29, date: "2026-11-30", description: "Pet food", category: "Other", amount: -42 },
-  { id: 30, date: "2026-11-30", description: "Phone bill", category: "Utilities", amount: -55 },
-  { id: 31, date: "2026-11-30", description: "Home repair — tap", category: "Other", amount: -108 },
+  { id: 1, date: "2026-11-01", desc: "Salary — Alvarez", category: "Income", amount: 4200 },
+  { id: 2, date: "2026-11-03", desc: "Rent — November", category: "Housing", amount: -1450 },
+  { id: 3, date: "2026-11-04", desc: "Weekly groceries — Market", category: "Groceries", amount: -320 },
+  { id: 4, date: "2026-11-05", desc: "Fuel — Shell", category: "Transport", amount: -65 },
+  { id: 5, date: "2026-11-06", desc: "Dinner out — Bistro", category: "Dining", amount: -48 },
+  { id: 6, date: "2026-11-08", desc: "Freelance design work", category: "Income", amount: 850 },
+  { id: 7, date: "2026-11-09", desc: "Electricity bill", category: "Utilities", amount: -120 },
+  { id: 8, date: "2026-11-10", desc: "Pharmacy", category: "Health", amount: -38 },
+  { id: 9, date: "2026-11-11", desc: "Weekly groceries — Market", category: "Groceries", amount: -180 },
+  { id: 10, date: "2026-11-12", desc: "Internet bill", category: "Utilities", amount: -60 },
+  { id: 11, date: "2026-11-13", desc: "Fuel — Shell", category: "Transport", amount: -58 },
+  { id: 12, date: "2026-11-14", desc: "Movie night", category: "Entertainment", amount: -28 },
+  { id: 13, date: "2026-11-15", desc: "Tax refund", category: "Income", amount: 120 },
+  { id: 14, date: "2026-11-16", desc: "Dentist check-up", category: "Health", amount: -90 },
+  { id: 15, date: "2026-11-17", desc: "Clothes — Zara", category: "Shopping", amount: -120 },
+  { id: 16, date: "2026-11-18", desc: "Weekly groceries — Market", category: "Groceries", amount: -210 },
+  { id: 17, date: "2026-11-19", desc: "Bus pass", category: "Transport", amount: -40 },
+  { id: 18, date: "2026-11-20", desc: "Car insurance", category: "Other", amount: -180 },
+  { id: 19, date: "2026-11-21", desc: "Dinner out — Sushi", category: "Dining", amount: -62 },
+  { id: 20, date: "2026-11-22", desc: "Interest — savings", category: "Income", amount: 300 },
+  { id: 21, date: "2026-11-23", desc: "Online course", category: "Education", amount: -150 },
+  { id: 22, date: "2026-11-24", desc: "Shoes", category: "Shopping", amount: -85 },
+  { id: 23, date: "2026-11-25", desc: "Weekly groceries — Market", category: "Groceries", amount: -150 },
+  { id: 24, date: "2026-11-26", desc: "Water bill", category: "Utilities", amount: -45 },
+  { id: 25, date: "2026-11-27", desc: "Fuel — Shell", category: "Transport", amount: -72 },
+  { id: 26, date: "2026-11-28", desc: "Lunch out", category: "Dining", amount: -35 },
+  { id: 27, date: "2026-11-29", desc: "Streaming subscription", category: "Entertainment", amount: -15 },
+  { id: 28, date: "2026-11-29", desc: "Birthday gift", category: "Other", amount: -60 },
+  { id: 29, date: "2026-11-30", desc: "Pet food", category: "Other", amount: -42 },
+  { id: 30, date: "2026-11-30", desc: "Phone bill", category: "Utilities", amount: -55 },
+  { id: 31, date: "2026-11-30", desc: "Home repair — tap", category: "Other", amount: -108 },
 ];
 
-export function money(value) {
-  const sign = value < 0 ? "-$" : "$";
-  return sign + Math.abs(value).toLocaleString("en-US");
+// Monthly history for the trend chart. November is deliberately absent:
+// it is computed live from TRANSACTIONS so the chart can never disagree
+// with the dashboard totals.
+export const MONTHLY_HISTORY = [
+  { month: "Jun", income: 5210, spent: 3740 },
+  { month: "Jul", income: 5470, spent: 4015 },
+  { month: "Aug", income: 5320, spent: 4180 },
+  { month: "Sep", income: 5470, spent: 3820 },
+  { month: "Oct", income: 5470, spent: 3965 },
+];
+
+export function money(n) {
+  const sign = n < 0 ? "-$" : "$";
+  return sign + Math.abs(n).toLocaleString("en-US");
 }
 
 export function totals(list) {
   let income = 0;
   let spent = 0;
-  for (const entry of list) {
-    if (entry.amount > 0) {
-      income += entry.amount;
-    } else {
-      spent += Math.abs(entry.amount);
-    }
+  for (const tx of list) {
+    if (tx.amount >= 0) income += tx.amount;
+    else spent += -tx.amount;
   }
   return { income, spent, left: income - spent };
 }
 
 export function spentByCategory(list) {
-  const perCategory = {};
-  for (const entry of list) {
-    if (entry.amount >= 0) continue;
-    const key = entry.category;
-    perCategory[key] = (perCategory[key] || 0) + Math.abs(entry.amount);
+  const byCat = {};
+  for (const tx of list) {
+    if (tx.amount >= 0) continue;
+    byCat[tx.category] = (byCat[tx.category] || 0) + -tx.amount;
   }
-  return perCategory;
+  return byCat;
+}
+
+export function historyWithNovember(list) {
+  const t = totals(list);
+  const rows = MONTHLY_HISTORY.map((h) => ({ ...h }));
+  rows.push({ month: "Nov", income: t.income, spent: t.spent });
+  return rows;
+}
+
+export function averageSpentPerDay(list) {
+  return totals(list).spent / 30;
+}
+
+export function overdueBills(bills) {
+  // Fixed reference date: the last transaction day, 30 November 2026.
+  // Using the system clock here would make the badges drift after November.
+  const out = [];
+  for (const bill of bills) {
+    if (bill.paid) continue;
+    const day = Number(bill.due.slice(8, 10));
+    const daysOverdue = 30 - day;
+    if (daysOverdue > 0) out.push({ ...bill, daysOverdue });
+  }
+  return out;
+}
+
+export function biggestExpense(list) {
+  let best = null;
+  for (const tx of list) {
+    if (tx.amount >= 0) continue;
+    if (!best || tx.amount < best.amount) best = tx;
+  }
+  return best;
 }

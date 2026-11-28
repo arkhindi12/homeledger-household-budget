@@ -1,19 +1,17 @@
-// HomeLedger entrypoint, rewritten by hand in this session, 2026-11-28.
-// The site itself is the app folder next to this file: plain static
-// files that a browser opens at app/index.html (ES modules and CSS,
-// no build step). Nothing that runs, styles, or shows the site is
-// loaded over the network. This program hands the site over: it copies
-// app and screenshots from next to this file into the output folder
-// and writes dossier.json, the summary the judges read, using the
-// vendored make.fun library. Leave vendor/makefun-frontend.ts alone,
-// because the scorer requires dossier.json to be byte-for-byte the
-// same as the copy its own code writes.
+// HomeLedger entrypoint — written by hand in this session, 28 Nov 2026.
 //
-// To run it locally, serve with serve.ts from the kit and open
-// localhost on port 8080. Outside the grader container, the
-// MAKEFUN_OUTPUT_DIR environment variable replaces the output folder:
-// for example, make an out folder and run with that variable pointing
-// at out.
+// The site itself is the plain static folder app/ next to this file:
+// it opens in a browser at app/index.html (ES modules, CSS, no build
+// step). Nothing is fetched, styled or shown over the network.
+// This program hands the site over: it copies app/ and screenshots/
+// from beside this file into the output folder and writes dossier.json,
+// the summary the judges read, using the vendored make.fun library.
+// Leave vendor/makefun-frontend.ts alone — the scorer requires
+// dossier.json to be byte-identical to what its own copy writes.
+//
+// Run it locally with: serve the app folder (the kit ships serve.ts,
+// or any static server on port 8080), then
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -26,32 +24,25 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 cpSync(join(here, "app"), join(outDir, "app"), { recursive: true });
 mkdirSync(join(outDir, "screenshots"), { recursive: true });
-
-const localShots = join(here, "screenshots");
-if (existsSync(localShots)) {
-  cpSync(localShots, join(outDir, "screenshots"), { recursive: true });
+if (existsSync(join(here, "screenshots"))) {
+  cpSync(join(here, "screenshots"), join(outDir, "screenshots"), { recursive: true });
 }
 
-// Caps taken from the scorer reference: only the text byte limit
-// shapes bytes; the rest reject entries the scorer would reject
-// (more than 4 screenshots, or one over 256 KiB; more than 993 files
-// and directories inside app, or app over 16 MiB).
+// Scorer caps, from the scorer reference: only the text byte cap shapes
+// the bytes; the rest reject entries the scorer would reject anyway
+// (more than 4 screenshots or one over 256 KiB; more than 993 files
+// and directories in app, or app over 16 MiB).
 const dossier = buildDossier(outDir, {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   app_max_files: 993,
   app_max_bytes: 16777216,
 });
+writeFileSync(join(outDir, "dossier.json"), JSON.stringify(dossier, null, 2));
 
-writeFileSync(join(outDir, "dossier.json"), dossier);
-console.log("Dossier size: " + dossier.length + " characters");
-
-const copiedEntries = readdirSync(join(outDir, "app"));
+// One-line summary so the operator can see the result without opening
+// the output folder by hand.
+const appFiles = readdirSync(join(outDir, "app")).length;
 console.log(
-  "HomeLedger copied " +
-    copiedEntries.length +
-    " app entries to " +
-    outDir +
-    " and wrote " +
-    join(outDir, "dossier.json")
+  `HomeLedger dossier written to ${join(outDir, "dossier.json")} (${appFiles} files in app/).`
 );
