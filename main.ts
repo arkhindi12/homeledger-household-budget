@@ -36,12 +36,11 @@ if (existsSync(localShots)) {
 // shapes bytes; the rest reject entries the scorer would reject
 // (more than 4 screenshots, or one over 256 KiB; more than 993 files
 // and directories inside app, or app over 16 MiB).
-const dossier = buildDossier({
-  textByteLimit: 163840,
-  maxScreenshots: 4,
-  maxScreenshotBytes: 262144,
-  maxAppFiles: 993,
-  maxAppBytes: 16777216,
+const dossier = buildDossier(outDir, {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  app_max_files: 993,
+  app_max_bytes: 16777216,
 });
 
 writeFileSync(join(outDir, "dossier.json"), dossier);
