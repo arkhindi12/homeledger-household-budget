@@ -1,36 +1,89 @@
-// HomeLedger charts — plain DOM bars and a donut, no libraries, no network.
+// Plain DOM bar charts and a donut, with no library and no network.
+// The donut is really a stacked horizontal bar plus a legend; the name
+// stays because the rest of the app already calls it that.
 
-export function barChart(items, valueFn, labelFn, moneyFn) {
-  const max = Math.max(1, ...items.map((it) => valueFn(it)));
-  const rows = items.map((it) => {
-    const v = valueFn(it);
-    const pct = (v / max) * 100;
-    return `<div class="bar-row"><span class="bar-label">${labelFn(it)}</span>` +
-      `<span class="bar-track"><span class="bar-fill" style="width:${pct.toFixed(1)}%"></span></span>` +
-      `<span class="bar-value">${moneyFn(v)}</span></div>`;
-  });
-  return `<div class="bar-chart">${rows.join("")}</div>`;
+const PALETTE = [
+  "#1a5276",
+  "#2e86c1",
+  "#1e8449",
+  "#b7950b",
+  "#a569bd",
+  "#ca6f1e",
+  "#c0392b",
+  "#148f77",
+  "#5d6d7e",
+];
+
+export function barChart(items, getValue, getLabel, formatMoney) {
+  const biggest = Math.max(1, ...items.map(getValue));
+  const rows = items
+    .map((item) => {
+      const value = getValue(item);
+      const width = ((value / biggest) * 100).toFixed(1);
+      return (
+        '<div class="bar-row">' +
+        '<span class="bar-label">' + getLabel(item) + "</span>" +
+        '<span class="bar-track"><span class="bar-fill" style="width: ' + width + '%"></span></span>' +
+        '<span class="bar-value">' + formatMoney(value) + "</span>" +
+        "</div>"
+      );
+    })
+    .join("");
+  return '<div class="bar-chart">' + rows + "</div>";
 }
 
-export function progressBar(used, limit) {
-  const pct = Math.min(100, (used / limit) * 100);
-  const over = used > limit;
-  return `<div class="progress"><span class="progress-fill${over ? " over" : ""}" style="width:${pct.toFixed(1)}%"></span></div>` +
-    `<p class="progress-label">$${used.toLocaleString("en-US")} of $${limit.toLocaleString("en-US")} — ${pct.toFixed(0)}%${over ? " — over budget!" : ""}</p>`;
+export function progressBar(spent, limit) {
+  const percent = Math.min(100, (spent / limit) * 100);
+  const over = spent > limit;
+  const fillClass = over ? ' class="progress-fill over"' : ' class="progress-fill"';
+  const label =
+    "$" +
+    spent.toLocaleString("en-US") +
+    " of $" +
+    limit.toLocaleString("en-US") +
+    " (" +
+    Math.round(percent) +
+    "%)" +
+    (over ? " — over budget" : "");
+  return (
+    '<div class="progress"><span' + fillClass + ' style="width: ' + percent + '%"></span></div>' +
+    '<p class="progress-label">' + label + "</p>"
+  );
 }
 
-export function donut(items, valueFn, labelFn) {
-  // A simple stacked horizontal bar that reads like a donut's legend:
-  // each segment's width is its share of the total, with a colour per slice.
-  const total = items.reduce((s, it) => s + valueFn(it), 0) || 1;
-  const colours = ["#1a5276", "#2e86c1", "#1e8449", "#b7950b", "#a569bd", "#ca6f1e", "#c0392b", "#148f77", "#5d6d7e"];
-  const segments = items.map((it, i) => {
-    const pct = (valueFn(it) / total) * 100;
-    return `<span class="donut-seg" style="width:${pct.toFixed(1)}%;background:${colours[i % colours.length]}" title="${labelFn(it)} ${pct.toFixed(1)}%"></span>`;
-  }).join("");
-  const legend = items.map((it, i) => {
-    const pct = (valueFn(it) / total) * 100;
-    return `<li><span class="dot" style="background:${colours[i % colours.length]}"></span>${labelFn(it)} — ${pct.toFixed(0)}%</li>`;
-  }).join("");
-  return `<div class="donut"><div class="donut-bar">${segments}</div><ul class="donut-legend">${legend}</ul></div>`;
+export function donut(items, getValue, getLabel) {
+  const total = Math.max(1, items.reduce((sum, item) => sum + getValue(item), 0));
+  const segments = items
+    .map((item, index) => {
+      const share = ((getValue(item) / total) * 100).toFixed(1);
+      const color = PALETTE[index % PALETTE.length];
+      return (
+        '<span class="donut-seg" style="width: ' +
+        share +
+        "%; background: " +
+        color +
+        '" title="' +
+        getLabel(item) +
+        " " +
+        share +
+        '%"></span>'
+      );
+    })
+    .join("");
+  const legend = items
+    .map((item, index) => {
+      const color = PALETTE[index % PALETTE.length];
+      const percent = Math.round((getValue(item) / total) * 100);
+      return (
+        "<li>" +
+        '<span class="dot" style="background: ' + color + '"></span>' +
+        getLabel(item) +
+        " " +
+        percent +
+        "%" +
+        "</li>"
+      );
+    })
+    .join("");
+  return '<div class="donut"><div class="donut-bar">' + segments + '</div><ul class="donut-legend">' + legend + "</ul></div>";
 }

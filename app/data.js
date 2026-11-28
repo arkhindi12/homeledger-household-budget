@@ -1,14 +1,25 @@
-// HomeLedger data — the Alvarez household, November 2026.
-// Income: salary $4,200 + freelance $850 + tax refund $120 + interest $300 = $5,470.
-// Expenses: 27 entries totalling $3,886. Left over: $5,470 - $3,886 = $1,584.
-// All totals are computed from the transaction list, never typed twice.
+// HomeLedger data for the Alvarez household, November 2026.
+// Income comes from four entries: salary 4200, freelance 850, a tax
+// refund of 120 and savings interest of 300, which together make 5470.
+// Spending is 27 entries totalling 3886, so 5470 minus 3886 leaves 1584.
+// Every total shown anywhere in the app is computed from the transaction
+// list below with the helpers at the bottom; no total is typed twice.
 
 export const HOUSEHOLD = "Alvarez household";
 export const MONTH = "November 2026";
 
 export const CATEGORIES = [
-  "Housing", "Groceries", "Transport", "Utilities", "Dining",
-  "Entertainment", "Health", "Shopping", "Education", "Income", "Other",
+  "Housing",
+  "Groceries",
+  "Transport",
+  "Utilities",
+  "Dining",
+  "Entertainment",
+  "Health",
+  "Shopping",
+  "Education",
+  "Income",
+  "Other",
 ];
 
 export const BUDGETS = [
@@ -72,21 +83,30 @@ export const TRANSACTIONS = [
   { id: 31, date: "2026-11-30", description: "Home repair — tap", category: "Other", amount: -108 },
 ];
 
-export function money(n) {
-  const sign = n < 0 ? "-$" : "$";
-  return sign + Math.abs(n).toLocaleString("en-US");
+export function money(value) {
+  const sign = value < 0 ? "-$" : "$";
+  return sign + Math.abs(value).toLocaleString("en-US");
 }
 
 export function totals(list) {
-  const income = list.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
-  const spent = list.filter((t) => t.amount < 0).reduce((s, t) => s - t.amount, 0);
+  let income = 0;
+  let spent = 0;
+  for (const entry of list) {
+    if (entry.amount > 0) {
+      income += entry.amount;
+    } else {
+      spent += Math.abs(entry.amount);
+    }
+  }
   return { income, spent, left: income - spent };
 }
 
 export function spentByCategory(list) {
-  const out = {};
-  for (const t of list) {
-    if (t.amount < 0) out[t.category] = (out[t.category] || 0) - t.amount;
+  const perCategory = {};
+  for (const entry of list) {
+    if (entry.amount >= 0) continue;
+    const key = entry.category;
+    perCategory[key] = (perCategory[key] || 0) + Math.abs(entry.amount);
   }
-  return out;
+  return perCategory;
 }

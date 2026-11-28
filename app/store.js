@@ -1,63 +1,78 @@
-// HomeLedger store — hash router + shared state, persisted to localStorage.
-// Routes: #/ (dashboard), #/transactions, #/budgets, #/goals, #/bills, #/reports
+// Shared state plus the hash router, persisted to localStorage.
+// Routes are: the empty hash for the dashboard, then transactions,
+// budgets, goals, bills and reports, each after a hash and a slash.
 
 import { TRANSACTIONS, GOALS, BILLS, BUDGETS } from "./data.js";
 
-const KEY = "homeledger-v1";
+const STORAGE_KEY = "homeledger-v1";
+
+const KNOWN_ROUTES = ["transactions", "budgets", "goals", "bills", "reports"];
 
 export const state = {
   route: "dashboard",
   filterCategory: "All",
   filterText: "",
-  transactions: TRANSACTIONS.map((t) => ({ ...t })),
-  goals: GOALS.map((g) => ({ ...g })),
-  bills: BILLS.map((b) => ({ ...b })),
-  budgets: BUDGETS.map((b) => ({ ...b })),
+  transactions: TRANSACTIONS.map((item) => ({ ...item })),
+  goals: GOALS.map((item) => ({ ...item })),
+  bills: BILLS.map((item) => ({ ...item })),
+  budgets: BUDGETS.map((item) => ({ ...item })),
 };
 
 const listeners = new Set();
 
-export function subscribe(fn) {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-}
-
-function notify() {
-  save();
-  listeners.forEach((fn) => fn(state));
+export function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({
+    const snapshot = {
       transactions: state.transactions,
       goals: state.goals,
       bills: state.bills,
       budgets: state.budgets,
-    }));
-  } catch {
-    // localStorage may be unavailable (private mode, file://) — keep in-memory state.
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+  } catch (error) {
+    // Private mode or a plain file URL can block storage; the
+    // in-memory state keeps working on its own in that case.
+  }
+}
+
+function notify() {
+  save();
+  for (const listener of listeners) {
+    listener(state);
   }
 }
 
 export function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    if (Array.isArray(saved.transactions) && saved.transactions.length > 0) state.transactions = saved.transactions;
-    if (Array.isArray(saved.goals)) state.goals = saved.goals;
-    if (Array.isArray(saved.bills)) state.bills = saved.bills;
-    if (Array.isArray(saved.budgets)) state.budgets = saved.budgets;
-  } catch {
-    // Corrupt saved state — start fresh from the seed data.
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    return;
   }
+  if (!raw) return;
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    return;
+  }
+  if (!parsed || !Array.isArray(parsed.transactions) || parsed.transactions.length === 0) return;
+  if (!Array.isArray(parsed.goals) || !Array.isArray(parsed.bills) || !Array.isArray(parsed.budgets)) return;
+  state.transactions = parsed.transactions;
+  state.goals = parsed.goals;
+  state.bills = parsed.bills;
+  state.budgets = parsed.budgets;
 }
 
 export function parseHash(hash) {
-  const path = (hash || "#/").replace(/^#\/?/, "");
-  const known = ["transactions", "budgets", "goals", "bills", "reports"];
-  return known.includes(path) ? path : "dashboard";
+  const cleaned = hash.replace(/^#\/?/, "");
+  if (KNOWN_ROUTES.includes(cleaned)) return cleaned;
+  return "dashboard";
 }
 
 export function syncFromHash() {
@@ -66,37 +81,54 @@ export function syncFromHash() {
 }
 
 export function go(route) {
-  window.location.hash = `#/${route}`;
+  window.location.hash = "#/" + route;
 }
 
 export function setFilter(category, text) {
-  if (category !== undefined) state.filterCategory = category;
-  if (text !== undefined) state.filterText = text;
+  if (category !== undefined && category !== null) {
+    state.filterCategory = category;
+  }
+  if (text !== undefined && text !== null) {
+    state.filterText = text;
+  }
   notify();
 }
 
 export function addTransaction(description, category, amount) {
-  const nextId = Math.max(0, ...state.transactions.map((t) => t.id)) + 1;
+  const highest = state.transactions.reduce((max, item) => Math.max(max, item.id), 0);
+  const nextId = highest + 1;
   const today = new Date().toISOString().slice(0, 10);
-  state.transactions.push({ id: nextId, date: today, description, category, amount });
+  state.transactions.push({
+    id: nextId,
+    date: today,
+    description,
+    category,
+    amount,
+  });
   notify();
   return nextId;
 }
 
 export function toggleBill(id) {
-  const bill = state.bills.find((b) => b.id === id);
-  if (bill) bill.paid = !bill.paid;
-  notify();
+  const bill = state.bills.find((item) => item.id === id);
+  if (bill) {
+    bill.paid = !bill.paid;
+    notify();
+  }
 }
 
 export function contributeGoal(id, amount) {
-  const goal = state.goals.find((g) => g.id === id);
-  if (goal) goal.saved = Math.min(goal.target, goal.saved + amount);
-  notify();
+  const goal = state.goals.find((item) => item.id === id);
+  if (goal) {
+    goal.saved = Math.min(goal.target, goal.saved + amount);
+    notify();
+  }
 }
 
 export function setBudgetLimit(category, limit) {
-  const found = state.budgets && state.budgets.find((b) => b.category === category);
-  if (found) found.limit = limit;
-  notify();
+  const budget = state.budgets.find((item) => item.category === category);
+  if (budget) {
+    budget.limit = limit;
+    notify();
+  }
 }
